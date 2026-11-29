@@ -1,0 +1,66 @@
+* { box-sizing: border-box; }
+:root { --ink: #193b38; --sub: #526662; --teal: #116a60; --line: #d6e0db; }
+body { margin: 0; background: #f5f7f4; color: var(--ink); font: 15px/1.5 "Segoe UI", Arial, sans-serif; }
+header { background: #153e39; color: white; }
+.barra, main, footer { width: min(1240px, 94%); margin: auto; }
+.barra { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 16px; }
+.marca { display: flex; align-items: baseline; gap: 16px; }
+.marca strong { font: 29px Georgia, serif; letter-spacing: -.8px; }
+.marca span { color: #c8dcd3; border-left: 1px solid #77958d; padding-left: 16px; font-size: 14px; }
+nav { display: flex; gap: 8px; }
+nav a { padding: 8px 16px; color: #e4f1e9; text-decoration: none; border-radius: 5px; }
+nav a.activo, nav a:hover { background: #335953; color: white; }
+a:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid #dc9c38; outline-offset: 2px; }
+main { padding: 32px 0 22px; }
+h1 { font: normal clamp(35px, 4vw, 53px)/1.1 Georgia, serif; letter-spacing: -1.8px; margin: 4px 0 8px; }
+h2, h3 { line-height: 1.2; }
+h2 { font-size: 21px; margin: 0 0 18px; }
+h3 { font-size: 17px; margin: 0 0 6px; }
+.intro { color: var(--sub); margin: 0 0 24px; max-width: 800px; }
+.filtros, .campos { display: grid; gap: 13px 18px; }
+.filtros { grid-template-columns: minmax(160px, 240px) minmax(180px, 260px); margin-bottom: 22px; }
+.campo { min-width: 0; }
+.campo > label, legend { display: block; font-size: 13px; font-weight: 600; color: #344d47; margin: 0 0 4px; }
+.campo input[type=number] { width: 100%; border: 1px solid #aebdb7; border-radius: 5px; padding: 7px 10px; background: white; color: var(--ink); font: inherit; min-height: 37px; }
+.indicadores { display: grid; grid-template-columns: repeat(3, 1fr); background: #e8efe8; padding: 19px 0; border-radius: 8px; margin-bottom: 22px; }
+.indicador { padding: 0 24px; }
+.indicador + .indicador { border-left: 1px solid #bfcec3; }
+.indicador span { display: block; font-size: 13px; color: #415a50; }
+.indicador strong { font: normal 32px/1.2 Georgia, serif; display: block; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.graficas { display: grid; grid-template-columns: 1.12fr 1fr 1fr; gap: 16px; }
+.grafico, .formulario, .resultado { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 8px; }
+.grafico { padding: 18px 14px 6px; }
+.grafico p, details p { font-size: 13px; color: var(--sub); margin: 0 0 8px; }
+.grafico p { min-height: 40px; }
+.nota, footer { color: var(--sub); font-size: 13px; }
+footer { border-top: 1px solid var(--line); padding: 18px 0 28px; }
+.simulador { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(250px, .9fr); gap: 22px; align-items: start; }
+.formulario, .resultado { padding: 24px; }
+.campos { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 14px; }
+.campos + .campos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+fieldset { padding: 0; border: 0; margin: 18px 0; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.checks label { display: flex; align-items: center; gap: 5px; }
+input[type=checkbox] { accent-color: var(--teal); }
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+details p { margin: 8px 0; }
+.resultado { margin-bottom: 14px; }
+.resultado h2 { font-size: 15px; margin: 0 0 7px; }
+.resultado strong { font: normal 31px/1.15 Georgia,serif; }
+.resultado p { margin: 10px 0 0; color: var(--sub); }
+.clasificacion { background: #e3eee6; border-color: #cbdbce; }
+.aviso { color: #873e1f; }
+@media (max-width: 840px) {
+  .graficas { grid-template-columns: 1fr; }
+  .grafico p { min-height: initial; }
+  .simulador { grid-template-columns: 1fr; }
+}
+@media (max-width: 570px) {
+  .barra { flex-wrap: wrap; gap: 8px; padding: 12px 0; }
+  .marca { gap: 8px; } .marca span { padding-left: 8px; }
+  nav a { padding: 5px 10px; }
+  .indicadores, .filtros, .campos, .campos + .campos { grid-template-columns: 1fr; }
+  .indicador + .indicador { border-left: 0; margin-top: 12px; }
+  .formulario, .resultado { padding: 16px; }
+}
