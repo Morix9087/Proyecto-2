@@ -1,12 +1,12 @@
 from pathlib import Path
-import logging
-import math
 
 import pandas as pd
 import plotly.graph_objects as go
-from dash import Dash, Input, Output, dcc, html
+import uvicorn
+from dash import ClientsideFunction, Dash, Input, Output, State, dcc, html
 
-from modelos import BINARIAS, CATEGORICAS, NUMERICAS, cargar_modelos, clasificar, estimar_precio
+from api import crear_api
+from modelos import BINARIAS, CATEGORICAS, NUMERICAS
 
 
 # 1. Datos y modelos. Los precios publicados se unen por el identificador del anuncio.
@@ -19,19 +19,16 @@ anuncios = anuncios.merge(precios, on="id", how="left", validate="one_to_one")
 PRECIO = "precio_noche_usd"
 anuncios["cumple"] = (anuncios.tiene_calificacion.eq(1) & anuncios.calificacion.ge(4.8)
                       & anuncios.n_resenas.ge(10))
-referencia = anuncios[anuncios.grupo_anfitrion.eq("referencia")]
-niveles = {campo: set(referencia[campo]) for campo in CATEGORICAS}
 # Las coordenadas iniciales corresponden a la mediana del barrio y se pueden editar.
 centros = anuncios.groupby("barrio")[["latitud", "longitud"]].median()
 campos_ficha = CATEGORICAS + NUMERICAS + BINARIAS + ["superanfitrion"]
 ejemplo = anuncios.loc[anuncios.barrio.eq("mission bay") & anuncios.capacidad.eq(4)
                        & anuncios.tipo_habitacion.eq("entire home/apt"), campos_ficha].iloc[0].to_dict()
 ejemplo.update(centros.loc[ejemplo["barrio"]].to_dict())
-red, modelo_precio = cargar_modelos(ejemplo, niveles)
 
 NOMBRES = {
     "barrio": "Barrio", "tipo_habitacion": "Tipo de habitación", "tipo_propiedad": "Tipo de propiedad",
-    "privacidad_bano": "Privacidad del baño", "capacidad": "Huéspedes", "habitaciones": "Habitaciones",
+    "privacidad_bano": "Privacidad del baño", "capacidad": "Huéspedes", "habitaciones": "Dormitorios separados",
     "camas": "Camas", "banos": "Baños", "noches_minimas": "Estancia mínima (noches)",
     "servicios_declarados": "Cantidad de servicios", "latitud": "Latitud", "longitud": "Longitud",
     "declara_wifi": "Wifi", "declara_cocina": "Cocina",
@@ -116,13 +113,8 @@ def figuras(df):
 
 
 # 3. Vistas y controles del tablero.
-app = Dash(__name__, title="Alojamientos de San Diego", update_title=None)
-server = app.server
-
-
-@server.get("/salud")
-def salud():
-    return {"clasificacion": "lista", "precio": "listo" if modelo_precio is not None else "pendiente"}
+server = crear_api(anuncios, ejemplo, NOMBRES, LIMITES, PASOS)
+app = Dash(__name__, server=server, backend="fastapi", title="Alojamientos de San Diego", update_title=None)
 
 
 def campo(clave):
@@ -221,35 +213,13 @@ def ubicar(barrio):
     return tuple(centros.loc[barrio]) if barrio in centros.index else (None, None)
 
 
-@app.callback(Output("decision", "children"), Output("probabilidad", "children"), Output("precio", "children"),
-              Output("detalle-precio", "children"), Output("aviso", "children"),
-              *[Input("f-" + c, "value") for c in CAMPOS], Input("extras", "value"))
-def predecir(*entradas):
-    ficha = dict(zip(CAMPOS, entradas[:-1]))
-    ficha.update({c: int(c in (entradas[-1] or [])) for c in EXTRAS})
-    for c in CATEGORICAS:
-        if ficha[c] not in categorias_validas[c]:
-            return "Sin estimar", "", "Sin estimar", "", "Selecciona un valor para " + NOMBRES[c].lower() + "."
-    for c in NUMERICAS:
-        valor = ficha[c]
-        minimo, maximo = LIMITES[c]
-        if (not isinstance(valor, (int, float)) or not math.isfinite(valor) or not minimo <= valor <= maximo
-                or (c in PASOS and not float(valor / PASOS[c]).is_integer())):
-            return "Sin estimar", "", "Sin estimar", "", f"Revisa {NOMBRES[c].lower()}. El rango es de {minimo:g} a {maximo:g}."
-    proba, decision = clasificar(red, ficha)
-    detalle = "Probabilidad estimada de cumplir el criterio: " + f"{100 * proba:.1f} %".replace(".", ",")
-    if modelo_precio is None:
-        precio, texto = "Pendiente", "El modelo de precio del Tec está pendiente de integración."
-    else:
-        try:
-            precio = dolares(estimar_precio(modelo_precio, ficha, niveles))
-            texto = "Estimación por noche para los datos ingresados."
-        except (ValueError, TypeError, ArithmeticError):
-            logging.exception("No se pudo estimar el precio con esta ficha.")
-            precio, texto = "Sin estimar", "El modelo de precio no pudo calcular la tarifa para estos datos."
-    return "Recomendado" if decision else "No recomendado", detalle, precio, texto, ""
+app.clientside_callback(
+    ClientsideFunction(namespace="alojamientos", function_name="predecir"),
+    Output("decision", "children"), Output("probabilidad", "children"),
+    Output("precio", "children"), Output("detalle-precio", "children"), Output("aviso", "children"),
+    *[Input("f-" + c, "value") for c in CAMPOS], Input("extras", "value"), State("extras", "options")
+)
 
 
-categorias_validas = {c: set(anuncios[c]) for c in CATEGORICAS}
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8050, debug=False)
+    uvicorn.run(server, host="0.0.0.0", port=8050)

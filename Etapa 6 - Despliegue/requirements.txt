@@ -1,4 +1,7 @@
-dash>=2.18.0
+dash[fastapi]==4.4.1
+fastapi>=0.115,<1
+pydantic>=2.10,<3
+uvicorn>=0.30,<1
 plotly>=5.24.0
 pandas>=2.2.0
 numpy>=1.26.0
