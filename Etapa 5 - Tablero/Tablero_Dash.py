@@ -11,7 +11,7 @@ from modelos import BINARIAS, CATEGORICAS, NUMERICAS, cargar_modelos, clasificar
 
 # 1. Datos y modelos. Los precios publicados se unen por el identificador del anuncio.
 RAIZ = Path(__file__).resolve().parent.parent
-DATOS = RAIZ / "Ingenieria de Datos" / "datos_procesados"
+DATOS = RAIZ / "Etapa 2 y 3 - Ingenieria de Datos" / "datos_procesados"
 anuncios = pd.read_csv(DATOS / "anuncios_limpios.csv", dtype={"id": "string"})
 precios = pd.read_csv(DATOS / "anuncios_con_precio_codificados.csv",
                       usecols=["id", "precio_noche_usd"], dtype={"id": "string"})

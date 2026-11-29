@@ -12,7 +12,7 @@ COPY ["Etapa 6 - Despliegue/requirements.txt", "/app/requirements.txt"]
 RUN pip install --no-cache-dir -r /app/requirements.txt
 
 # Copiar datos procesados y código + modelos del tablero
-COPY ["Ingenieria de Datos/datos_procesados", "/app/Ingenieria de Datos/datos_procesados"]
+COPY ["Etapa 2 y 3 - Ingenieria de Datos/datos_procesados", "/app/Etapa 2 y 3 - Ingenieria de Datos/datos_procesados"]
 COPY ["Etapa 5 - Tablero", "/app/Etapa 5 - Tablero"]
 
 WORKDIR "/app/Etapa 5 - Tablero"
