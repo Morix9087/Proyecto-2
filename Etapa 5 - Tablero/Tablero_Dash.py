@@ -92,7 +92,7 @@ def figuras(df):
     barrios = con_precio.groupby("barrio")[PRECIO].agg(["median", "size"]).nlargest(8, "size").sort_values("median")
     barras = [go.Bar(x=barrios["median"], y=[nombre(b) for b in barrios.index], orientation="h",
                      marker_color=VERDE, customdata=barrios["size"],
-                     hovertemplate="%{y}<br>USD %{x:,.0f} · %{customdata} anuncios<extra></extra>")] if len(barrios) else []
+                     hovertemplate="%{y}<br>USD %{x:,.0f} (%{customdata} anuncios)<extra></extra>")] if len(barrios) else []
     cajas = []
     for tipo, grupo in con_precio.groupby("tipo_habitacion"):
         tarifas = grupo[PRECIO]
@@ -105,7 +105,7 @@ def figuras(df):
     por_capacidad = con_precio.groupby("capacidad")[PRECIO].agg(["median", "size"])
     puntos = [go.Scatter(x=por_capacidad.index, y=por_capacidad["median"], customdata=por_capacidad["size"],
                          mode="markers", marker=dict(size=9, color=AZUL),
-                         hovertemplate="%{x} huéspedes<br>USD %{y:,.0f} · %{customdata} anuncios<extra></extra>")] if len(por_capacidad) else []
+                         hovertemplate="%{x} huéspedes<br>USD %{y:,.0f} (%{customdata} anuncios)<extra></extra>")] if len(por_capacidad) else []
     cajas_fig = grafica(cajas)
     cajas_fig.update_xaxes(tickmode="array", tickvals=list(TIPOS.values())[:4],
                            ticktext=["Entero", "Privada", "Compartida", "Hotel"])
@@ -180,7 +180,7 @@ app.layout = html.Div([
                                    html.A("Mi alojamiento", href="#alojamiento", id="nav-alojamiento")],
                                   **{"aria-label": "Vistas del tablero"})], className="barra")),
     html.Main([mercado, alojamiento]),
-    html.Footer(f"Fuente: Inside Airbnb · San Diego · Corte del {fecha} · Precios por noche en USD")
+    html.Footer(f"Fuente: Inside Airbnb, San Diego. Corte del {fecha}. Precios por noche en USD.")
 ])
 
 
