@@ -1,0 +1,8 @@
+.git
+__pycache__
+*.pyc
+listings.csv
+*.ipynb
+*.pdf
+Secciones/
+Etapa 4b - Clasificación/
