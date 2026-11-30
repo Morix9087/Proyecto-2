@@ -37,22 +37,19 @@ window.dash_clientside.alojamientos = {
                 return sinEstimar("La API no pudo calcular la estimación. Vuelve a intentarlo.");
             }
             const [resultado] = datos.predictions;
-            const porcentaje = (100 * resultado.probabilidad).toLocaleString("es-CO", {
-                minimumFractionDigits: 1, maximumFractionDigits: 1
+            const porcentaje = (valor) => valor.toLocaleString("es-CO", {
+                style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1
             });
-            let precio = "Pendiente";
-            let detallePrecio = "El modelo de precio del Tec está pendiente de integración.";
+            let precio = "Sin estimar";
+            let detallePrecio = "La regresión no dio una tarifa positiva para esta combinación.";
             if (resultado.estado_precio === "listo") {
                 precio = "USD " + resultado.precio_noche_usd.toLocaleString("es-CO", {
                     minimumFractionDigits: 2, maximumFractionDigits: 2
                 });
-                detallePrecio = "Estimación por noche para los datos ingresados.";
-            } else if (resultado.estado_precio === "sin estimar") {
-                precio = "Sin estimar";
-                detallePrecio = "El modelo de precio no pudo calcular la tarifa para estos datos.";
+                detallePrecio = "Tarifa estimada con el barrio, el tipo de habitación y de propiedad, la capacidad, los dormitorios, las camas y los baños.";
             }
             return [resultado.recomendado ? "Recomendado" : "No recomendado",
-                "Probabilidad estimada de cumplir el criterio: " + porcentaje + " %", precio, detallePrecio, ""];
+                "Probabilidad estimada de cumplir el criterio: " + porcentaje(resultado.probabilidad), precio, detallePrecio, ""];
         } catch {
             if (consulta !== ultimaConsultaDeAlojamiento) return anterior();
             return sinEstimar("No se pudo consultar la API. Revisa la conexión y vuelve a intentarlo.");

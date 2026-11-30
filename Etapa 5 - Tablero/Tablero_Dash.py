@@ -21,7 +21,7 @@ anuncios["cumple"] = (anuncios.tiene_calificacion.eq(1) & anuncios.calificacion.
                       & anuncios.n_resenas.ge(10))
 # Las coordenadas iniciales corresponden a la mediana del barrio y se pueden editar.
 centros = anuncios.groupby("barrio")[["latitud", "longitud"]].median()
-campos_ficha = CATEGORICAS + NUMERICAS + BINARIAS + ["superanfitrion"]
+campos_ficha = CATEGORICAS + NUMERICAS + BINARIAS
 ejemplo = anuncios.loc[anuncios.barrio.eq("mission bay") & anuncios.capacidad.eq(4)
                        & anuncios.tipo_habitacion.eq("entire home/apt"), campos_ficha].iloc[0].to_dict()
 ejemplo.update(centros.loc[ejemplo["barrio"]].to_dict())
@@ -32,7 +32,7 @@ NOMBRES = {
     "camas": "Camas", "banos": "Baños", "noches_minimas": "Estancia mínima (noches)",
     "servicios_declarados": "Cantidad de servicios", "latitud": "Latitud", "longitud": "Longitud",
     "declara_wifi": "Wifi", "declara_cocina": "Cocina",
-    "declara_parqueadero_gratis_predio": "Parqueadero gratis en el predio", "superanfitrion": "Superanfitrión",
+    "declara_parqueadero_gratis_predio": "Parqueadero gratis en el predio",
 }
 TIPOS = {"entire home/apt": "Alojamiento entero", "private room": "Habitación privada",
          "shared room": "Habitación compartida", "hotel room": "Habitación de hotel",
@@ -40,7 +40,6 @@ TIPOS = {"entire home/apt": "Alojamiento entero", "private room": "Habitación p
          "entire rental unit": "Apartamento entero", "entire condo": "Condominio entero"}
 TODOS = "*"
 CAMPOS = CATEGORICAS + NUMERICAS
-EXTRAS = BINARIAS + ["superanfitrion"]
 LIMITES = {c: (float(anuncios[c].min()), float(anuncios[c].max())) for c in NUMERICAS}
 PASOS = {c: (0.5 if c == "banos" else 1) for c in NUMERICAS if c not in ("latitud", "longitud")}
 VERDE, AZUL, LINEA = "#117368", "#3e6588", "#e1e6e2"
@@ -157,9 +156,9 @@ formulario = html.Div([
     html.H2("Características del alojamiento"),
     html.Div([campo(c) for c in ["barrio", "tipo_habitacion", "tipo_propiedad", "privacidad_bano"]], className="campos"),
     html.Div([campo(c) for c in ["capacidad", "habitaciones", "camas", "banos", "noches_minimas", "servicios_declarados"]], className="campos"),
-    html.Fieldset([html.Legend("Servicios y anfitrión"),
-                   dcc.Checklist(id="extras", options=[{"label": NOMBRES[c], "value": c} for c in EXTRAS],
-                                 value=[c for c in EXTRAS if ejemplo[c]], className="checks")]),
+    html.Fieldset([html.Legend("Servicios que ofrece"),
+                   dcc.Checklist(id="extras", options=[{"label": NOMBRES[c], "value": c} for c in BINARIAS],
+                                 value=[c for c in BINARIAS if ejemplo[c]], className="checks")]),
     html.Details([html.Summary("Coordenadas del alojamiento"),
                   html.P("Al cambiar de barrio usamos sus coordenadas medianas. Puedes escribir la ubicación exacta."),
                   html.Div([campo("latitud"), campo("longitud")], className="campos")]),

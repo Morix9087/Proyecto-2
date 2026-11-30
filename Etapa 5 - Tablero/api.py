@@ -1,4 +1,3 @@
-import logging
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Body, FastAPI, HTTPException
@@ -36,7 +35,7 @@ class Resultado(BaseModel):
     recomendado: bool
     probabilidad: float
     precio_noche_usd: float | None
-    estado_precio: Literal["listo", "pendiente", "sin estimar"]
+    estado_precio: Literal["listo", "sin estimar"]
 
 
 class Respuesta(BaseModel):
@@ -47,14 +46,12 @@ def crear_api(anuncios, ejemplo, nombres, limites, pasos):
     api = FastAPI(title="Alojamientos de San Diego", version="1.0")
     rutas = APIRouter(prefix="/api/v1")
     categorias = {c: set(anuncios[c]) for c in CATEGORICAS}
-    referencia = anuncios[anuncios.grupo_anfitrion.eq("referencia")]
-    niveles = {c: set(referencia[c]) for c in CATEGORICAS}
-    red, modelo_precio = cargar_modelos(ejemplo, niveles)
+    red, modelo_precio, etiquetas = cargar_modelos()
 
     @api.get("/salud", include_in_schema=False)
     @rutas.get("/health", summary="Consultar el estado de los modelos")
     def salud():
-        return {"clasificacion": "lista", "precio": "listo" if modelo_precio is not None else "pendiente"}
+        return {"clasificacion": "lista", "precio": "listo"}
 
     @rutas.post("/predict", response_model=Respuesta, summary="Consultar uno o varios alojamientos")
     def predecir(consulta: Annotated[Consulta, Body(openapi_examples={
@@ -76,16 +73,10 @@ def crear_api(anuncios, ejemplo, nombres, limites, pasos):
                 raise HTTPException(422, f"Alojamiento {posicion}. Según las casillas marcadas, la cantidad de servicios debe ser al menos {marcados}.")
 
             probabilidad, recomendado = clasificar(red, ficha)
-            precio, estado = None, "pendiente"
-            if modelo_precio is not None:
-                try:
-                    precio = estimar_precio(modelo_precio, ficha, niveles)
-                    estado = "listo"
-                except (ValueError, TypeError, ArithmeticError):
-                    logging.exception("El modelo de precio no pudo calcular la tarifa.")
-                    estado = "sin estimar"
+            precio = estimar_precio(modelo_precio, ficha, etiquetas)
             resultados.append(Resultado(recomendado=recomendado, probabilidad=probabilidad,
-                                        precio_noche_usd=precio, estado_precio=estado))
+                                        precio_noche_usd=precio,
+                                        estado_precio="listo" if precio is not None else "sin estimar"))
         return Respuesta(predictions=resultados)
 
     api.include_router(rutas)
