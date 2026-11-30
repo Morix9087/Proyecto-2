@@ -28,17 +28,23 @@ def clasificar(red, ficha):
 def cargar_modelos():
     red = keras.models.load_model(CARPETA / "recomendacion.keras", compile=False)
     precio = joblib.load(CARPETA / "precio_tec.pkl")
-    # La etapa 2 usa minúsculas. El codificador del Tec distingue, por ejemplo, Mission Bay de mission bay.
-    codificador = precio.named_steps["preprocessor"].named_transformers_["cat"]
-    etiquetas = {campo: {nivel.lower(): nivel for nivel in niveles}
-                 for campo, niveles in zip(codificador.feature_names_in_, codificador.categories_)}
-    return red, precio, etiquetas
+    calidad_precio = joblib.load(CARPETA / "calidad_precio_tec.pkl")
+    # La ficha está en minúsculas y cada modelo aprendió su propio conjunto de barrios y propiedades.
+    etiquetas = {}
+    for modelo in (precio, calidad_precio):
+        codificador = modelo.named_steps["preprocessor"].named_transformers_["cat"]
+        for campo, niveles in zip(codificador.feature_names_in_, codificador.categories_):
+            etiquetas.setdefault(campo, {}).update({nivel.lower(): nivel for nivel in niveles})
+    return red, precio, calidad_precio, etiquetas
 
 
-def estimar_precio(modelo, ficha, etiquetas):
+def predecir_tec(modelo_precio, modelo_calidad, ficha, etiquetas):
     datos = {destino: ficha[origen] for destino, origen in CAMPOS_TEC.items()}
     for campo, niveles in etiquetas.items():
         datos[campo] = niveles.get(datos[campo], datos[campo])
     fila = pd.DataFrame([datos])
-    tarifa = float(modelo.predict(fila)[0])
-    return tarifa if np.isfinite(tarifa) and tarifa > 0 else None
+    tarifa = float(modelo_precio.predict(fila)[0])
+    precio = tarifa if np.isfinite(tarifa) and tarifa > 0 else None
+    # Las clases del Tec son 0 y 1. En un empate el modelo elige la clase 0.
+    prob_no, prob_si = modelo_calidad.predict_proba(fila)[0]
+    return precio, bool(prob_si > prob_no), float(prob_si)

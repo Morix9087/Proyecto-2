@@ -7,8 +7,8 @@ window.dash_clientside.alojamientos = {
         const entradas = contexto.inputs_list;
         const opciones = contexto.states["extras.options"];
         const consulta = ++ultimaConsultaDeAlojamiento;
-        const anterior = () => Array(5).fill(window.dash_clientside.no_update);
-        const sinEstimar = (mensaje) => ["Sin estimar", "", "Sin estimar", "", mensaje];
+        const anterior = () => Array(7).fill(window.dash_clientside.no_update);
+        const sinEstimar = (mensaje) => ["Sin estimar", "", "Sin estimar", "", "Sin estimar", "", mensaje];
         for (const entrada of entradas) {
             if (entrada.id === "extras") {
                 for (const opcion of opciones) {
@@ -46,10 +46,13 @@ window.dash_clientside.alojamientos = {
                 precio = "USD " + resultado.precio_noche_usd.toLocaleString("es-CO", {
                     minimumFractionDigits: 2, maximumFractionDigits: 2
                 });
-                detallePrecio = "Tarifa estimada con el barrio, el tipo de habitación y de propiedad, la capacidad, los dormitorios, las camas y los baños.";
+                detallePrecio = "Según el barrio, el tipo y el tamaño del alojamiento.";
             }
+            const calidad = resultado.relacion_calidad_precio;
             return [resultado.recomendado ? "Recomendado" : "No recomendado",
-                "Probabilidad estimada de cumplir el criterio: " + porcentaje(resultado.probabilidad), precio, detallePrecio, ""];
+                "Probabilidad estimada de cumplir el criterio: " + porcentaje(resultado.probabilidad), precio, detallePrecio,
+                calidad.favorable ? "Recomendado" : "No recomendado",
+                "Puntaje para «Recomendado»: " + porcentaje(calidad.probabilidad), ""];
         } catch {
             if (consulta !== ultimaConsultaDeAlojamiento) return anterior();
             return sinEstimar("No se pudo consultar la API. Revisa la conexión y vuelve a intentarlo.");

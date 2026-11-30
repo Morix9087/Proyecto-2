@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Body, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from modelos import BINARIAS, CATEGORICAS, NUMERICAS, cargar_modelos, clasificar, estimar_precio
+from modelos import BINARIAS, CATEGORICAS, NUMERICAS, cargar_modelos, clasificar, predecir_tec
 
 
 class Alojamiento(BaseModel):
@@ -31,11 +31,20 @@ class Consulta(BaseModel):
     inputs: list[Alojamiento] = Field(min_length=1, max_length=100)
 
 
+class RelacionCalidadPrecio(BaseModel):
+    favorable: bool = Field(description=(
+        "El Tec estima si el alojamiento tiene el perfil de anuncios con calificación de al menos 4,5, "
+        "diez o más reseñas y una tarifa igual o inferior a la mediana de su tipo de habitación y capacidad."
+    ))
+    probabilidad: float = Field(ge=0, le=1, description="Puntaje del clasificador del Tec para el perfil favorable.")
+
+
 class Resultado(BaseModel):
-    recomendado: bool
-    probabilidad: float
+    recomendado: bool = Field(description="Uniandes estima si el alojamiento alcanzará al menos 4,8 sobre 5 con diez o más reseñas.")
+    probabilidad: float = Field(description="Probabilidad estimada por la red de Uniandes.")
     precio_noche_usd: float | None
     estado_precio: Literal["listo", "sin estimar"]
+    relacion_calidad_precio: RelacionCalidadPrecio
 
 
 class Respuesta(BaseModel):
@@ -46,12 +55,12 @@ def crear_api(anuncios, ejemplo, nombres, limites, pasos):
     api = FastAPI(title="Alojamientos de San Diego", version="1.0")
     rutas = APIRouter(prefix="/api/v1")
     categorias = {c: set(anuncios[c]) for c in CATEGORICAS}
-    red, modelo_precio, etiquetas = cargar_modelos()
+    red, modelo_precio, modelo_calidad, etiquetas = cargar_modelos()
 
     @api.get("/salud", include_in_schema=False)
     @rutas.get("/health", summary="Consultar el estado de los modelos")
     def salud():
-        return {"clasificacion": "lista", "precio": "listo"}
+        return {"clasificacion": "lista", "precio": "listo", "relacion_calidad_precio": "lista"}
 
     @rutas.post("/predict", response_model=Respuesta, summary="Consultar uno o varios alojamientos")
     def predecir(consulta: Annotated[Consulta, Body(openapi_examples={
@@ -73,10 +82,12 @@ def crear_api(anuncios, ejemplo, nombres, limites, pasos):
                 raise HTTPException(422, f"Alojamiento {posicion}. Según las casillas marcadas, la cantidad de servicios debe ser al menos {marcados}.")
 
             probabilidad, recomendado = clasificar(red, ficha)
-            precio = estimar_precio(modelo_precio, ficha, etiquetas)
-            resultados.append(Resultado(recomendado=recomendado, probabilidad=probabilidad,
-                                        precio_noche_usd=precio,
-                                        estado_precio="listo" if precio is not None else "sin estimar"))
+            precio, favorable, puntaje = predecir_tec(modelo_precio, modelo_calidad, ficha, etiquetas)
+            resultados.append(Resultado(
+                recomendado=recomendado, probabilidad=probabilidad, precio_noche_usd=precio,
+                estado_precio="listo" if precio is not None else "sin estimar",
+                relacion_calidad_precio=RelacionCalidadPrecio(favorable=favorable, probabilidad=puntaje),
+            ))
         return Respuesta(predictions=resultados)
 
     api.include_router(rutas)

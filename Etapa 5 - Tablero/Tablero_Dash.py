@@ -166,9 +166,19 @@ formulario = html.Div([
 alojamiento = html.Section([
     html.H1("Mi alojamiento"), html.P("Cambia los datos del ejemplo para consultar la estimación de tu alojamiento. Los resultados se actualizan al terminar cada cambio.", className="intro"),
     html.Div([formulario, html.Aside([
-        html.Article([html.H2("Recomendación"), html.Strong(id="decision"), html.P(id="probabilidad"),
-                      html.P("El criterio exige una calificación de al menos 4,8 sobre 5 y diez o más reseñas.")], className="resultado clasificacion"),
-        html.Article([html.H2("Precio estimado por noche"), html.Strong(id="precio"), html.P(id="detalle-precio")], className="resultado"),
+        html.Article([
+            html.H2("Tec de Monterrey"),
+            html.Div([
+                html.Div([html.H3("Precio estimado por noche"), html.Strong(id="precio"), html.P(id="detalle-precio")]),
+                html.Div([html.H3("Recomendación por calidad-precio"), html.Strong(id="calidad-precio"), html.P(id="puntaje-calidad")]),
+            ], className="resultados-tec"),
+            html.P("El modelo estima si el alojamiento tendrá al menos 4,5 sobre 5, diez reseñas o más "
+                   "y una tarifa que no supere la mediana para su tipo de habitación y capacidad."),
+        ], className="resultado"),
+        html.Article([
+            html.H2("Uniandes"), html.H3("Recomendación por reseñas"), html.Strong(id="decision"), html.P(id="probabilidad"),
+            html.P("La red estima si el alojamiento alcanzará una calificación de al menos 4,8 sobre 5 con diez reseñas o más."),
+        ], className="resultado clasificacion"),
         html.P(id="aviso", role="status", className="aviso")
     ], **{"aria-live": "polite"})], className="simulador")
 ], id="vista-alojamiento", hidden=True)
@@ -215,7 +225,8 @@ def ubicar(barrio):
 app.clientside_callback(
     ClientsideFunction(namespace="alojamientos", function_name="predecir"),
     Output("decision", "children"), Output("probabilidad", "children"),
-    Output("precio", "children"), Output("detalle-precio", "children"), Output("aviso", "children"),
+    Output("precio", "children"), Output("detalle-precio", "children"),
+    Output("calidad-precio", "children"), Output("puntaje-calidad", "children"), Output("aviso", "children"),
     *[Input("f-" + c, "value") for c in CAMPOS], Input("extras", "value"), State("extras", "options")
 )
 
