@@ -11,7 +11,7 @@ from modelos import BINARIAS, CATEGORICAS, NUMERICAS
 
 # 1. Datos y modelos. Los precios publicados se unen por el identificador del anuncio.
 RAIZ = Path(__file__).resolve().parent.parent
-DATOS = RAIZ / "Etapa 2 y 3 - Ingenieria de Datos" / "datos_procesados"
+DATOS = RAIZ / "Etapa 2 - Ingenieria de Datos" / "datos_procesados"
 anuncios = pd.read_csv(DATOS / "anuncios_limpios.csv", dtype={"id": "string"})
 precios = pd.read_csv(DATOS / "anuncios_con_precio_codificados.csv",
                       usecols=["id", "precio_noche_usd"], dtype={"id": "string"})
@@ -177,7 +177,7 @@ alojamiento = html.Section([
         ], className="resultado"),
         html.Article([
             html.H2("Uniandes"), html.H3("Recomendación por reseñas"), html.Strong(id="decision"), html.P(id="probabilidad"),
-            html.P("La red estima si el alojamiento alcanzará una calificación de al menos 4,8 sobre 5 con diez reseñas o más."),
+            html.P("La red estima si el alojamiento se parece a los que tenían al menos 4,8 sobre 5 y diez reseñas o más en el corte de septiembre."),
         ], className="resultado clasificacion"),
         html.P(id="aviso", role="status", className="aviso")
     ], **{"aria-live": "polite"})], className="simulador")

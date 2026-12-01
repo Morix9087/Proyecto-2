@@ -12,6 +12,20 @@ py -3.12 -m venv .venv
 ```
 Abrir http://localhost:8050. Se utiliza scikit-learn 1.6.1 para garantizar la compatibilidad con los modelos del Tec.
 
+Para reproducir las etapas de Uniandes en Jupyter, instala también las librerías de análisis y registro en ese entorno:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install jupyterlab matplotlib "mlflow==3.18.0"
+.\.venv\Scripts\python.exe -m jupyterlab
+```
+
+Desde la raíz, abre primero el cuaderno de la etapa 2, después el de la etapa 3 y por último el de la etapa 4b. La etapa 2 genera los dos CSV que leen los otros cuadernos y el tablero. La etapa 4b conserva las corridas en su carpeta local `mlruns` y guarda el modelo de Uniandes que carga la API. Para ver las pérdidas por época, abre la tabla desplegable de la etapa 4b. También puedes abrir el historial en MLflow desde la raíz con el mismo entorno:
+
+```powershell
+$env:MLFLOW_ALLOW_FILE_STORE = "true"
+.\.venv\Scripts\mlflow.exe ui --backend-store-uri "Etapa 4b - Clasificación/mlruns"
+```
+
 ## 2. Despliegue en AWS
 Se utilizó una instancia EC2 en N. Virginia con Ubuntu Server 24.04 (x86_64), tipo `t3.medium` y 30 GiB de almacenamiento gp3. Se asoció una IP pública elástica (184.197.174.18) desde EC2 > Red y seguridad > Direcciones IP elásticas, y se configuraron los puertos 22 (SSH, Mi IP) y 8050 (TCP, cualquier lugar IPv4).
 Conectarse a la instancia mediante SSH:

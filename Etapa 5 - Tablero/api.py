@@ -40,7 +40,7 @@ class RelacionCalidadPrecio(BaseModel):
 
 
 class Resultado(BaseModel):
-    recomendado: bool = Field(description="Uniandes estima si el alojamiento alcanzará al menos 4,8 sobre 5 con diez o más reseñas.")
+    recomendado: bool = Field(description="La red estima si el alojamiento se parece a los que tenían al menos 4,8 sobre 5 y diez reseñas o más en el corte de septiembre.")
     probabilidad: float = Field(description="Probabilidad estimada por la red de Uniandes.")
     precio_noche_usd: float | None
     estado_precio: Literal["listo", "sin estimar"]
